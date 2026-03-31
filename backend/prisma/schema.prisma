@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Multi-tenancy ───────────────────────────────────────────────────────────
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  plan      String   @default("starter") // starter | professional | enterprise
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  config        Config?
+  mrrMonths     MRRMonth[]
+  cashflow      CashflowMonth[]
+  costItems     CostItem[]
+  preOpItems    PreOpItem[]
+  ebitdaRows    EBITDARow[]
+  teamMembers   TeamMember[]
+  joseModel     JoseModelRow[]
+  timelineTasks TimelineTask[]
+  risks         Risk[]
+  prospTargets  ProspTarget[]
+}
+
+// ─── Authentication & Users ──────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String
+  password  String
+  name      String
+  role      Role     @default(VIEWER)
+  active    Boolean  @default(true)
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([email, tenantId])
+}
+
+// ─── Platform Configuration ──────────────────────────────────────────────────
+
+model Config {
+  id          String   @id @default(uuid())
+  tenantId    String   @unique
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  empresa     String   @default("AvaliaFlow")
+  ticket      Float    @default(2200)
+  implantacao Float    @default(2500)
+  churn       Float    @default(2)
+  scenario    String   @default("possivel")
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── MRR (Monthly Recurring Revenue) ────────────────────────────────────────
+
+model MRRMonth {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  mes       String
+  sortOrder Int
+  mrrPess   Float    @default(0)
+  mrrPoss   Float    @default(0)
+  mrrOtim   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, sortOrder])
+}
+
+// ─── Cash Flow ───────────────────────────────────────────────────────────────
+
+model CashflowMonth {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  mes       String
+  sortOrder Int
+  entradas  Float    @default(0)
+  saidas    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, sortOrder])
+}
+
+// ─── Costs ───────────────────────────────────────────────────────────────────
+
+model CostItem {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  cat       String
+  sortOrder Int      @default(0)
+  v1        Float    @default(0) // Jan–Mar 26
+  v2        Float    @default(0) // Abr–Jun 26
+  v3        Float    @default(0) // Jul–Dez 26
+  v4        Float    @default(0) // Jan–Jun 27
+  v5        Float    @default(0) // Jul–Dez 27
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PreOpItem {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  item      String
+  custo     String
+  resp      String
+  obs       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── EBITDA ──────────────────────────────────────────────────────────────────
+
+model EBITDARow {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  period    String
+  sortOrder Int
+  receita   Float    @default(0)
+  imp       Float    @default(0)
+  fixos     Float    @default(0)
+  varCost   Float    @default(0)
+  isNeg     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Team ────────────────────────────────────────────────────────────────────
+
+model TeamMember {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nome      String
+  papel     String
+  resp      String   @db.Text
+  remun     String
+  cor       String
+  ini       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JoseModelRow {
+  id        String @id @default(uuid())
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tipo      String
+  taxa      String
+  sla       String
+  controle  String
+  sortOrder Int    @default(0)
+}
+
+// ─── Timeline Tasks (Cronograma) ─────────────────────────────────────────────
+
+model TimelineTask {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  frente    String   // tecnico | comercial | katia | keylla
+  fase      String
+  titulo    String
+  desc      String   @db.Text
+  resp      String
+  status    String   @default("")
+  tags      String   @default("[]") @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Risks ───────────────────────────────────────────────────────────────────
+
+model Risk {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  cat       String
+  desc      String   @db.Text
+  planb     String   @db.Text
+  sev       String   // critico | alto | medio | baixo
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Prospection (IES CRM) ───────────────────────────────────────────────────
+
+model ProspTarget {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rank      Int
+  prio      String   // A | B | C
+  nome      String
+  uf        String
+  cidade    String
+  tipo      String
+  processo  String
+  urgencia  String
+  cursos    Int      @default(0)
+  ticket    Float    @default(0)
+  score     Int      @default(0)
+  crmStage  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, rank])
+}
