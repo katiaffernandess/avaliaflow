@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AvaliaFlow — Plataforma de Gestão Executiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12172e;--bg2:#1a1f3a;--bg3:#1e2547;--bg4:#232a52;
+  --pink:#e8196a;--pink2:#ff3d8a;--cyan:#4dc8e8;
+  --green:#00d4a0;--yellow:#f5b800;--red:#f44336;--purple:#9b6dff;
+  --text:#ffffff;--text2:#a8b4d8;--text3:#5e6f99;
+  --border:rgba(77,200,232,0.12);--border2:rgba(232,25,106,0.35);
+  --font-head:'Exo 2',sans-serif;--font-body:'Barlow',sans-serif;--font-cond:'Barlow Condensed',sans-serif;
+  --sidebar-w:220px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-logo{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-text .avalia{font-family:var(--font-head);font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.logo-text .flow{font-family:var(--font-head);font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:5px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-sec{padding:10px 14px 4px;font-size:10px;font-family:var(--font-cond);font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:12px;color:var(--text2);cursor:pointer;border-left:3px solid transparent;transition:.15s;font-family:var(--font-cond);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.nav-item:hover{background:rgba(77,200,232,0.06);color:var(--text)}
+.nav-item.active{background:rgba(232,25,106,0.08);color:var(--pink);border-left-color:var(--pink)}
+.sidebar-footer{padding:12px 14px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;background:var(--bg3);margin-bottom:8px}
+.user-av{width:30px;height:30px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;font-family:var(--font-head)}
+.user-name{font-size:12px;font-weight:600}
+.user-role{font-size:10px;color:var(--text3);font-family:var(--font-cond);text-transform:uppercase;letter-spacing:.5px}
+.btn-logout{width:100%;background:transparent;border:1px solid rgba(244,67,54,.3);color:var(--red);border-radius:5px;padding:7px;font-size:11px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:.2s}
+.btn-logout:hover{background:rgba(244,67,54,.1)}
+
+/* ── Main ── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:54px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:var(--font-head);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.topbar-sub{font-size:12px;color:var(--text3);margin-left:auto}
+.page{padding:24px;flex:1}
+
+/* ── Sections ── */
+.sec{display:none}.sec.active{display:block}
+
+/* ── Section header ── */
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.sec-title{font-family:var(--font-head);font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.sec-sub{font-size:13px;color:var(--text3)}
+.sec-actions{margin-left:auto;display:flex;gap:8px}
+
+/* ── Cards row ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.card.pink::before{background:linear-gradient(90deg,var(--pink),var(--pink2))}
+.card.cyan::before{background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.card.green::before{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.card.yellow::before{background:linear-gradient(90deg,var(--yellow),var(--pink))}
+.card-lbl{font-size:10px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:6px}
+.card-val{font-family:var(--font-head);font-size:24px;font-weight:900}
+.card-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ── Tables ── */
+.tbl-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.tbl-head{display:flex;align-items:center;padding:13px 18px;border-bottom:1px solid var(--border);gap:10px}
+.tbl-title{font-family:var(--font-head);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.tbl-sub{font-size:12px;color:var(--text3)}
+.tbl-acts{margin-left:auto;display:flex;gap:6px}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--font-cond);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);padding:9px 13px;text-align:left;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 13px;font-size:13px;color:var(--text2);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+td.num{font-family:var(--font-cond);font-weight:600}
+.editable{cursor:pointer;border-radius:4px;padding:2px 5px;transition:.15s}
+.editable:hover{background:rgba(77,200,232,.1);outline:1px dashed rgba(77,200,232,.3)}
+.inline-inp{background:var(--bg3);border:1px solid var(--pink);border-radius:4px;color:var(--text);font-family:var(--font-body);font-size:13px;padding:3px 7px;width:100%;outline:none}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.b-critico{background:rgba(244,67,54,.15);color:var(--red)}
+.b-alto{background:rgba(245,184,0,.15);color:var(--yellow)}
+.b-medio{background:rgba(77,200,232,.15);color:var(--cyan)}
+.b-baixo{background:rgba(0,212,160,.15);color:var(--green)}
+.b-A{background:rgba(232,25,106,.15);color:var(--pink)}
+.b-B{background:rgba(245,184,0,.15);color:var(--yellow)}
+.b-C{background:rgba(77,200,232,.15);color:var(--cyan)}
+.b-active{background:rgba(0,212,160,.15);color:var(--green)}
+.b-done{background:rgba(77,200,232,.15);color:var(--cyan)}
+.b-TECNICO{background:rgba(45,79,214,.2);color:#7090ff}
+.b-COMERCIAL{background:rgba(0,212,160,.15);color:var(--green)}
+.b-CAIXA{background:rgba(245,184,0,.15);color:var(--yellow)}
+.b-LEGAL{background:rgba(155,109,255,.15);color:var(--purple)}
+.b-TRIBUTARIO{background:rgba(255,61,138,.15);color:var(--pink2)}
+.b-PESSOAS{background:rgba(77,200,232,.15);color:var(--cyan)}
+.b-OUTRO{background:rgba(94,111,153,.15);color:var(--text3)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:6px;font-size:12px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;border:none;transition:.2s}
+.btn-primary{background:var(--pink);color:#fff}
+.btn-primary:hover{background:var(--pink2);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:rgba(232,25,106,.08);color:var(--text)}
+.btn-danger{background:transparent;border:1px solid rgba(244,67,54,.3);color:var(--red)}
+.btn-danger:hover{background:rgba(244,67,54,.1)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ── Scenario toggle ── */
+.scen-toggle{display:flex;gap:3px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px}
+.scen-btn{flex:1;padding:5px 12px;border:none;background:transparent;color:var(--text3);font-family:var(--font-cond);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;border-radius:4px;transition:.15s}
+.scen-btn.active{background:var(--pink);color:#fff}
+
+/* ── Kanban ── */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kb-col{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.kb-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.kb-col-title{font-family:var(--font-head);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.kb-count{background:var(--bg3);padding:1px 7px;border-radius:10px;font-size:11px;color:var(--text3);font-family:var(--font-cond);font-weight:700;margin-left:auto}
+.kb-accent{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.kb-tasks{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:80px}
+.task-card{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:12px}
+.task-fase{font-size:10px;color:var(--text3);font-family:var(--font-cond);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.task-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;line-height:1.3}
+.task-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.task-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:7px}
+.task-tag{font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(77,200,232,.1);color:var(--cyan);font-family:var(--font-cond);font-weight:700}
+.task-footer{display:flex;align-items:center;gap:6px}
+.task-resp{font-size:11px;color:var(--text3);flex:1;font-family:var(--font-cond)}
+.task-status-btn{font-size:10px;padding:2px 8px;border-radius:3px;border:none;cursor:pointer;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;transition:.15s}
+.ts-done{background:rgba(0,212,160,.15);color:var(--green)}
+.ts-active{background:rgba(245,184,0,.15);color:var(--yellow)}
+.ts-pending{background:var(--bg);color:var(--text3)}
+.task-del{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 4px;transition:.15s;line-height:1}
+.task-del:hover{color:var(--red)}
+
+/* ── Team ── */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.team-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden}
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.tc-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.tc-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;font-family:var(--font-head);flex-shrink:0}
+.tc-name{font-family:var(--font-head);font-size:17px;font-weight:800}
+.tc-papel{font-size:12px;color:var(--text3);line-height:1.4;margin-top:2px}
+.tc-sec-lbl{font-size:10px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-top:12px;margin-bottom:3px}
+.tc-sec-val{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── Risks ── */
+.risk-list{display:flex;flex-direction:column;gap:10px}
+.risk-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.risk-left{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:70px}
+.risk-body{flex:1}
+.risk-desc{font-size:13px;color:var(--text);margin-bottom:4px;font-weight:500}
+.risk-planb-lbl{font-size:10px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:2px}
+.risk-planb{font-size:12px;color:var(--text3);line-height:1.5}
+.risk-actions{display:flex;gap:4px;flex-shrink:0}
+
+/* ── CRM ── */
+.crm-dot{width:10px;height:10px;border-radius:50%;display:inline-block;cursor:pointer;transition:transform .15s;flex-shrink:0}
+.crm-dot:hover{transform:scale(1.4)}
+.crm-track{display:flex;gap:5px;align-items:center}
+.s0{background:var(--text3)}.s1{background:var(--cyan)}.s2{background:var(--purple)}.s3{background:var(--yellow)}.s4{background:var(--green)}.s5{background:var(--pink)}
+
+/* ── Config form ── */
+.cfg-form{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:560px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:11px;font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:6px}
+.form-input,.form-select{width:100%;background:var(--bg3);border:1px solid rgba(77,200,232,.15);border-radius:6px;color:var(--text);font-family:var(--font-body);font-size:14px;padding:10px 13px;outline:none;transition:.2s}
+.form-input:focus,.form-select:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(232,25,106,.08)}
+.form-select option{background:var(--bg3)}
+
+/* ── Modal ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-ov.show{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:26px;width:520px;max-width:95vw;max-height:85vh;overflow-y:auto;transform:translateY(8px);transition:transform .2s}
+.modal-ov.show .modal{transform:translateY(0)}
+.modal-title{font-family:var(--font-head);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;max-width:300px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:rgba(0,212,160,.4);color:var(--green)}
+.toast.error{border-color:rgba(244,67,54,.4);color:var(--red)}
+.toast.info{border-color:rgba(77,200,232,.4);color:var(--cyan)}
+
+/* ── Loading bar ── */
+#lbar{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pink),var(--cyan));z-index:9998;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#lbar.on{transform:scaleX(1)}
+
+/* ── Helpers ── */
+.divider{height:1px;background:var(--border);margin:18px 0}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.ml-auto{margin-left:auto}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+@media(max-width:900px){.kanban{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sidebar{display:none}.main{margin-left:0}.kanban{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="lbar"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <svg width="36" height="36" viewBox="0 0 42 42" fill="none">
+      <circle cx="21" cy="21" r="21" fill="#12172e"/>
+      <circle cx="21" cy="21" r="21" fill="url(#sg)" opacity=".6"/>
+      <path d="M9 30 C9 30 15 12 21 10 C27 12 33 30 33 30" stroke="white" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <path d="M13 26 C13 26 17 15 21 13 C25 15 29 26 29 26" stroke="#12172e" stroke-width="5" fill="none"/>
+      <text x="7.5" y="38.5" font-family="Arial" font-size="6.5" font-weight="800" fill="#4dc8e8" letter-spacing="2.2">FLOW</text>
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="42" y2="42"><stop offset="0%" stop-color="#2d4fd6"/><stop offset="100%" stop-color="#5b3fd4"/></linearGradient></defs>
+    </svg>
+    <div class="logo-text">
+      <div class="avalia">AVALIA</div>
+      <div class="flow">F &nbsp;L &nbsp;O &nbsp;W</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-sec">Visão Geral</div>
+    <div class="nav-item active" onclick="nav('overview')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+
+    <div class="nav-sec">Financeiro</div>
+    <div class="nav-item" onclick="nav('mrr')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      MRR
+    </div>
+    <div class="nav-item" onclick="nav('cashflow')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Cashflow
+    </div>
+    <div class="nav-item" onclick="nav('costs')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Custos
+    </div>
+    <div class="nav-item" onclick="nav('ebitda')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/></svg>
+      EBITDA
+    </div>
+
+    <div class="nav-sec">Operações</div>
+    <div class="nav-item" onclick="nav('team')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Time
+    </div>
+    <div class="nav-item" onclick="nav('timeline')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Cronograma
+    </div>
+    <div class="nav-item" onclick="nav('risks')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Riscos
+    </div>
+    <div class="nav-item" onclick="nav('prosp')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Prospecção
+    </div>
+
+    <div class="nav-sec">Sistema</div>
+    <div class="nav-item" onclick="nav('config')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Configurações
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-av" id="user-av">?</div>
+      <div>
+        <div class="user-name" id="user-name">—</div>
+        <div class="user-role" id="user-role">—</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">Sair</button>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-sub" id="topbar-empresa">AvaliaFlow</div>
+  </div>
+
+  <div class="page">
+
+    <!-- ─── OVERVIEW ─── -->
+    <div class="sec active" id="sec-overview">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Dashboard</div>
+          <div class="sec-sub">Visão executiva da operação</div>
+        </div>
+        <div class="sec-actions">
+          <div class="scen-toggle" id="scen-ov">
+            <button class="scen-btn" onclick="setScenario('pessimista')">Pess</button>
+            <button class="scen-btn active" onclick="setScenario('possivel')">Possível</button>
+            <button class="scen-btn" onclick="setScenario('otimista')">Otim</button>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="ov-cards"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="tbl-wrap">
+          <div class="tbl-head"><span class="tbl-title">MRR — Próximos Marcos</span></div>
+          <table><thead><tr><th>Mês</th><th id="ov-mrr-col">Possível</th></tr></thead>
+          <tbody id="ov-mrr-body"></tbody></table>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-head"><span class="tbl-title">Cashflow 2026</span></div>
+          <table><thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr></thead>
+          <tbody id="ov-cf-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── MRR ─── -->
+    <div class="sec" id="sec-mrr">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">MRR — Receita Recorrente</div>
+          <div class="sec-sub">Projeção por cenário · Ticket médio configurável</div>
+        </div>
+        <div class="sec-actions">
+          <div class="scen-toggle" id="scen-mrr">
+            <button class="scen-btn" onclick="setScenario('pessimista')">Pessimista</button>
+            <button class="scen-btn active" onclick="setScenario('possivel')">Possível</button>
+            <button class="scen-btn" onclick="setScenario('otimista')">Otimista</button>
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <span class="tbl-title">Projeção MRR</span>
+          <span class="tbl-sub">Clique nos valores para editar</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th style="color:var(--red)">Pessimista</th>
+              <th style="color:var(--cyan)">Possível</th>
+              <th style="color:var(--green)">Otimista</th>
+            </tr>
+          </thead>
+          <tbody id="mrr-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── CASHFLOW ─── -->
+    <div class="sec" id="sec-cashflow">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Cashflow 2026</div>
+          <div class="sec-sub">Entradas e saídas mês a mês</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <span class="tbl-title">Fluxo de Caixa</span>
+          <span class="tbl-sub">Clique nos valores para editar</span>
+        </div>
+        <table>
+          <thead><tr><th>Mês</th><th style="color:var(--green)">Entradas</th><th style="color:var(--red)">Saídas</th><th>Saldo</th><th>Acumulado</th></tr></thead>
+          <tbody id="cf-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── COSTS ─── -->
+    <div class="sec" id="sec-costs">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Custos Operacionais</div>
+          <div class="sec-sub">Estrutura de custos fixos por período</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-addcost')">+ Custo</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <span class="tbl-title">Custos Fixos</span>
+          <span class="tbl-sub">Jan–Mar · Abr–Jun · Jul–Dez 26 · Jan–Jun 27 · Jul–Dez 27</span>
+        </div>
+        <table>
+          <thead><tr><th>Categoria</th><th>Jan–Mar 26</th><th>Abr–Jun 26</th><th>Jul–Dez 26</th><th>Jan–Jun 27</th><th>Jul–Dez 27</th><th></th></tr></thead>
+          <tbody id="costs-body"></tbody>
+          <tfoot><tr id="costs-total" style="background:rgba(255,255,255,.03);font-weight:700"><td style="font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)">TOTAL</td><td class="num" id="ct1"></td><td class="num" id="ct2"></td><td class="num" id="ct3"></td><td class="num" id="ct4"></td><td class="num" id="ct5"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head"><span class="tbl-title">Custos Pré-Operacionais</span></div>
+        <table>
+          <thead><tr><th>Item</th><th>Custo Est.</th><th>Resp.</th><th>Observação</th></tr></thead>
+          <tbody id="preop-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── EBITDA ─── -->
+    <div class="sec" id="sec-ebitda">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">EBITDA Projetado</div>
+          <div class="sec-sub">Resultado operacional por período</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <span class="tbl-title">DRE Simplificada</span>
+          <span class="tbl-sub">Clique nos valores para editar</span>
+        </div>
+        <table>
+          <thead><tr><th>Período</th><th style="color:var(--green)">Receita</th><th>Impostos</th><th>Custos Fixos</th><th>Custos Var.</th><th>EBITDA</th><th>Margem</th></tr></thead>
+          <tbody id="ebitda-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── TEAM ─── -->
+    <div class="sec" id="sec-team">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Time AvaliaFlow</div>
+          <div class="sec-sub">Funções, responsabilidades e modelo de remuneração</div>
+        </div>
+      </div>
+      <div class="team-grid" id="team-grid"></div>
+
+      <div class="divider"></div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head"><span class="tbl-title">Modelo José Fernandes — Contrato PJ</span></div>
+        <table>
+          <thead><tr><th>Tipo de Serviço</th><th>Taxa</th><th>SLA</th><th>Controle</th></tr></thead>
+          <tbody id="jose-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── TIMELINE ─── -->
+    <div class="sec" id="sec-timeline">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Cronograma — Roadmap</div>
+          <div class="sec-sub">4 frentes de execução · Clique no status para alternar</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-addtask')">+ Tarefa</button>
+        </div>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+
+    <!-- ─── RISKS ─── -->
+    <div class="sec" id="sec-risks">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Gestão de Riscos</div>
+          <div class="sec-sub">Registro de riscos e planos de contingência</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-addrisk')">+ Risco</button>
+        </div>
+      </div>
+      <div class="risk-list" id="risk-list"></div>
+    </div>
+
+    <!-- ─── PROSPECÇÃO ─── -->
+    <div class="sec" id="sec-prosp">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Prospecção IES — CRM</div>
+          <div class="sec-sub">Pipeline de 50 instituições alvo · Clique no dot CRM para avançar</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-addprosp')">+ IES</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)">
+          <span class="crm-dot s0"></span> Identificado
+          <span class="crm-dot s1" style="margin-left:8px"></span> Contato
+          <span class="crm-dot s2" style="margin-left:8px"></span> Demo
+          <span class="crm-dot s3" style="margin-left:8px"></span> Proposta
+          <span class="crm-dot s4" style="margin-left:8px"></span> Fechado
+          <span class="crm-dot s5" style="margin-left:8px"></span> Churned
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Prio</th><th>IES</th><th>UF</th><th>Processo</th><th>Urgência</th><th>Cursos</th><th>Ticket</th><th>Score</th><th>CRM</th></tr></thead>
+          <tbody id="prosp-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── CONFIG ─── -->
+    <div class="sec" id="sec-config">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Configurações</div>
+          <div class="sec-sub">Parâmetros da plataforma e do negócio</div>
+        </div>
+      </div>
+      <div class="cfg-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nome da Empresa</label>
+            <input class="form-input" type="text" id="cfg-empresa" placeholder="AvaliaFlow">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cenário Padrão</label>
+            <select class="form-select" id="cfg-scenario">
+              <option value="pessimista">Pessimista</option>
+              <option value="possivel">Possível</option>
+              <option value="otimista">Otimista</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ticket Médio Mensal (R$)</label>
+            <input class="form-input" type="number" id="cfg-ticket" placeholder="2200">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Taxa de Implantação (R$)</label>
+            <input class="form-input" type="number" id="cfg-implantacao" placeholder="2500">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Churn Mensal Estimado (%)</label>
+            <input class="form-input" type="number" id="cfg-churn" placeholder="2" step="0.1">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()">Salvar Configurações</button>
+      </div>
+    </div>
+
+  </div><!-- .page -->
+</div><!-- .main -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Add Task -->
+<div class="modal-ov" id="modal-addtask">
+  <div class="modal">
+    <div class="modal-title">Nova Tarefa</div>
+    <div class="form-group">
+      <label class="form-label">Frente</label>
+      <select class="form-select" id="at-frente">
+        <option value="tecnico">Técnico</option>
+        <option value="comercial">Comercial</option>
+        <option value="katia">Kátia</option>
+        <option value="keylla">Keylla</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fase / Prazo</label>
+      <input class="form-input" type="text" id="at-fase" placeholder="Ex: Semana 1">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Título</label>
+      <input class="form-input" type="text" id="at-titulo" placeholder="Nome da tarefa">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <textarea class="form-input" id="at-desc" rows="3" style="resize:vertical" placeholder="Detalhes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Responsável</label>
+      <input class="form-input" type="text" id="at-resp" placeholder="Herbert">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (vírgula separado)</label>
+      <input class="form-input" type="text" id="at-tags" placeholder="Vendas,Leads">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-addtask')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addTask()">Criar Tarefa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Risk -->
+<div class="modal-ov" id="modal-addrisk">
+  <div class="modal">
+    <div class="modal-title">Novo Risco</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-select" id="ar-cat">
+          <option>TÉCNICO</option><option>COMERCIAL</option><option>CAIXA</option>
+          <option>LEGAL</option><option>TRIBUTÁRIO</option><option>PESSOAS</option><option>OUTRO</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Severidade</label>
+        <select class="form-select" id="ar-sev">
+          <option value="critico">Crítico</option>
+          <option value="alto">Alto</option>
+          <option value="medio">Médio</option>
+          <option value="baixo">Baixo</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição do Risco</label>
+      <textarea class="form-input" id="ar-desc" rows="2" style="resize:vertical" placeholder="O que pode acontecer?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Plano de Contingência</label>
+      <textarea class="form-input" id="ar-planb" rows="2" style="resize:vertical" placeholder="O que fazer se acontecer?"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-addrisk')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addRisk()">Registrar Risco</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Cost -->
+<div class="modal-ov" id="modal-addcost">
+  <div class="modal">
+    <div class="modal-title">Novo Item de Custo</div>
+    <div class="form-group">
+      <label class="form-label">Categoria / Descrição</label>
+      <input class="form-input" type="text" id="ac-cat" placeholder="Ex: Software de CRM">
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Jan–Mar 26</label><input class="form-input" type="number" id="ac-v1" value="0"></div>
+      <div class="form-group"><label class="form-label">Abr–Jun 26</label><input class="form-input" type="number" id="ac-v2" value="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Jul–Dez 26</label><input class="form-input" type="number" id="ac-v3" value="0"></div>
+      <div class="form-group"><label class="form-label">Jan–Jun 27</label><input class="form-input" type="number" id="ac-v4" value="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Jul–Dez 27</label><input class="form-input" type="number" id="ac-v5" value="0"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-addcost')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCost()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add IES -->
+<div class="modal-ov" id="modal-addprosp">
+  <div class="modal">
+    <div class="modal-title">Nova IES Alvo</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nome da IES</label><input class="form-input" type="text" id="ap-nome" placeholder="Nome da instituição"></div>
+      <div class="form-group"><label class="form-label">UF</label><input class="form-input" type="text" id="ap-uf" placeholder="SP" maxlength="2"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cidade</label><input class="form-input" type="text" id="ap-cidade" placeholder="São Paulo"></div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="ap-tipo">
+          <option>Faculdade</option><option>Centro Univ.</option><option>Universidade</option><option>Instituto</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Prioridade</label><select class="form-select" id="ap-prio"><option>A</option><option>B</option><option>C</option></select></div>
+      <div class="form-group"><label class="form-label">Cursos</label><input class="form-input" type="number" id="ap-cursos" value="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Processo MEC</label><input class="form-input" type="text" id="ap-processo" placeholder="Ex: Recredenciamento"></div>
+    <div class="form-group"><label class="form-label">Urgência</label><input class="form-input" type="text" id="ap-urgencia" placeholder="Ex: Vence Ago/26"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Ticket (R$)</label><input class="form-input" type="number" id="ap-ticket" value="1890"></div>
+      <div class="form-group"><label class="form-label">Score (0–100)</label><input class="form-input" type="number" id="ap-score" value="70"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-addprosp')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addProsp()">Adicionar IES</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SCRIPT ═══════════════ -->
+<script>
+const API_BASE = 'http://localhost:3000/api';
+
+// ── State ──────────────────────────────────────────────
+const S = {
+  config: {}, mrr: [], cashflow: [], costs: [], preop: [],
+  ebitda: [], team: [], jose: [],
+  timeline: { tecnico: [], comercial: [], katia: [], keylla: [] },
+  risks: [], prosp: [],
+  scenario: 'possivel'
+};
+
+// ── Auth ───────────────────────────────────────────────
+function getToken() { return localStorage.getItem('af_token'); }
+function getUser() { try { return JSON.parse(localStorage.getItem('af_user')); } catch { return null; } }
+
+function checkAuth() {
+  if (!getToken()) { window.location.href = 'login.html'; return false; }
+  const u = getUser();
+  if (u) {
+    document.getElementById('user-av').textContent = (u.name || u.email || '?')[0].toUpperCase();
+    document.getElementById('user-name').textContent = u.name || u.email;
+    document.getElementById('user-role').textContent = u.role || 'VIEWER';
+  }
+  return true;
+}
+
+function logout() {
+  localStorage.removeItem('af_token');
+  localStorage.removeItem('af_user');
+  window.location.href = 'login.html';
+}
+
+// ── API ────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(API_BASE + path, opts);
+  if (res.status === 401) { logout(); return null; }
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Erro desconhecido');
+  return data;
+}
+
+// ── Toast & Loading ─────────────────────────────────────────
+let _tt;
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function setLoading(on) {
+  document.getElementById('lbar').classList.toggle('on', on);
+}
+
+// ── Modal helpers ──────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-ov').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('show'); });
+});
+
+// ── Navigation ──────────────────────────────────────────────
+const NAV_LABELS = {
+  overview: 'Dashboard', mrr: 'MRR', cashflow: 'Cashflow',
+  costs: 'Custos', ebitda: 'EBITDA', team: 'Time',
+  timeline: 'Cronograma', risks: 'Riscos', prosp: 'Prospecção', config: 'Configurações'
+};
+
+function nav(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') === `nav('${id}')`) n.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent = NAV_LABELS[id] || id;
+}
+
+// ── Formatters ─────────────────────────────────────────────
+const BRL = v => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const PCT = v => Number(v).toFixed(1) + '%';
+
+// ── Inline edit helper ─────────────────────────────────────────
+function makeEditable(td, value, onSave, isNum = true) {
+  const orig = td.innerHTML;
+  td.innerHTML = '';
+  const inp = document.createElement('input');
+  inp.className = 'inline-inp';
+  inp.type = isNum ? 'number' : 'text';
+  inp.value = value;
+  td.appendChild(inp);
+  inp.focus();
+  inp.select();
+
+  function save() {
+    const v = isNum ? Number(inp.value) : inp.value;
+    onSave(v, td, orig);
+  }
+  inp.addEventListener('blur', save);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape') { td.innerHTML = orig; }
+  });
+}
+
+// ── Load all data ───────────────────────────────────────────
+async function loadAllData() {
+  setLoading(true);
+  try {
+    const [cfg, mrr, cf, costs, preop, ebitda, team, jose, tl, risks, prosp] = await Promise.all([
+      api('GET', '/config'),
+      api('GET', '/mrr'),
+      api('GET', '/cashflow'),
+      api('GET', '/costs'),
+      api('GET', '/costs/preop'),
+      api('GET', '/ebitda'),
+      api('GET', '/team'),
+      api('GET', '/team/jose'),
+      api('GET', '/timelines'),
+      api('GET', '/risks'),
+      api('GET', '/prospection'),
+    ]);
+    S.config = cfg || {};
+    S.mrr = mrr || [];
+    S.cashflow = cf || [];
+    S.costs = costs || [];
+    S.preop = preop || [];
+    S.ebitda = ebitda || [];
+    S.team = team || [];
+    S.jose = jose || [];
+    S.timeline = tl || { tecnico: [], comercial: [], katia: [], keylla: [] };
+    S.risks = risks || [];
+    S.prosp = prosp || [];
+    S.scenario = S.config.scenario || 'possivel';
+
+    if (S.config.empresa) {
+      document.getElementById('topbar-empresa').textContent = S.config.empresa;
+    }
+  } catch (e) {
+    toast('Modo offline — verifique o servidor', 'error');
+  }
+  setLoading(false);
+}
+
+// ── Scenario selector ──────────────────────────────────────────
+function setScenario(s) {
+  S.scenario = s;
+  document.querySelectorAll('.scen-btn').forEach(b => {
+    b.classList.toggle('active',
+      b.textContent.toLowerCase().includes(s.substring(0, 4).toLowerCase()) ||
+      (s === 'possivel' && b.textContent.toLowerCase().includes('poss'))
+    );
+  });
+  renderOverview();
+  renderMRR();
+}
+
+function renderOverview() {
+  const scen = S.scenario === 'pessimista' ? 'mrrPess' : S.scenario === 'otimista' ? 'mrrOtim' : 'mrrPoss';
+  const lastMrr = S.mrr.length ? S.mrr[S.mrr.length - 1][scen] : 0;
+  const totalClients = lastMrr / (S.config.ticket || 2200);
+  const totalRisks = S.risks.filter(r => r.sev === 'critico').length;
+  const totalProspA = S.prosp.filter(p => p.prio === 'A').length;
+  const closedCRM = S.prosp.filter(p => p.crmStage === 4).length;
+
+  document.getElementById('ov-cards').innerHTML = `
+    <div class="card pink">
+      <div class="card-lbl">MRR Alvo (Jul/28)</div>
+      <div class="card-val">${BRL(lastMrr)}</div>
+      <div class="card-sub">Cenário ${S.scenario}</div>
+    </div>
+    <div class="card cyan">
+      <div class="card-lbl">IES Clientes (Alvo)</div>
+      <div class="card-val">${Math.round(totalClients)}</div>
+      <div class="card-sub">Ticket médio ${BRL(S.config.ticket || 2200)}</div>
+    </div>
+    <div class="card green">
+      <div class="card-lbl">IES Fechadas (CRM)</div>
+      <div class="card-val">${closedCRM}</div>
+      <div class="card-sub">${totalProspA} na fila A</div>
+    </div>
+    <div class="card yellow">
+      <div class="card-lbl">Riscos Críticos</div>
+      <div class="card-val">${totalRisks}</div>
+      <div class="card-sub">de ${S.risks.length} registrados</div>
+    </div>
+  `;
+
+  const col = S.scenario === 'pessimista' ? 'mrrPess' : S.scenario === 'otimista' ? 'mrrOtim' : 'mrrPoss';
+  const colLabel = S.scenario === 'pessimista' ? 'Pessimista' : S.scenario === 'otimista' ? 'Otimista' : 'Possível';
+  document.getElementById('ov-mrr-col').textContent = colLabel;
+  document.getElementById('ov-mrr-body').innerHTML = S.mrr.map(m => `
+    <tr><td>${m.mes}</td><td class="num">${BRL(m[col])}</td></tr>
+  `).join('');
+
+  let acum = 0;
+  document.getElementById('ov-cf-body').innerHTML = S.cashflow.map(m => {
+    const saldo = m.entradas - m.saidas;
+    acum += saldo;
+    return `<tr>
+      <td>${m.mes}</td>
+      <td class="num pos">${m.entradas ? BRL(m.entradas) : '—'}</td>
+      <td class="num neg">${m.saidas ? BRL(m.saidas) : '—'}</td>
+      <td class="num ${saldo >= 0 ? 'pos' : 'neg'}">${BRL(saldo)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMRR() {
+  const activeCol = S.scenario === 'pessimista' ? 'mrrPess' : S.scenario === 'otimista' ? 'mrrOtim' : 'mrrPoss';
+  document.getElementById('mrr-body').innerHTML = S.mrr.map((m, i) => {
+    const pessCls = activeCol === 'mrrPess' ? 'style="color:var(--red);font-weight:700"' : '';
+    const possCls = activeCol === 'mrrPoss' ? 'style="color:var(--cyan);font-weight:700"' : '';
+    const otimCls = activeCol === 'mrrOtim' ? 'style="color:var(--green);font-weight:700"' : '';
+    return `<tr>
+      <td style="font-weight:600;color:var(--text)">${m.mes}</td>
+      <td class="num editable" ${pessCls} onclick="editMRR(${i},'mrrPess',this)">${BRL(m.mrrPess)}</td>
+      <td class="num editable" ${possCls} onclick="editMRR(${i},'mrrPoss',this)">${BRL(m.mrrPoss)}</td>
+      <td class="num editable" ${otimCls} onclick="editMRR(${i},'mrrOtim',this)">${BRL(m.mrrOtim)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function editMRR(idx, field, td) {
+  const item = S.mrr[idx];
+  makeEditable(td, item[field], async (v) => {
+    try {
+      const updated = await api('PUT', '/mrr/' + item.id, { [field]: v });
+      if (updated) item[field] = updated[field];
+      renderMRR(); renderOverview();
+      toast('MRR atualizado');
+    } catch (e) { toast(e.message, 'error'); renderMRR(); }
+  });
+}
+
+function renderCashflow() {
+  let acum = 0;
+  document.getElementById('cf-body').innerHTML = S.cashflow.map((m, i) => {
+    const saldo = m.entradas - m.saidas;
+    acum += saldo;
+    return `<tr>
+      <td style="font-weight:600;color:var(--text)">${m.mes}</td>
+      <td class="num editable pos" onclick="editCF(${i},'entradas',this)">${BRL(m.entradas)}</td>
+      <td class="num editable neg" onclick="editCF(${i},'saidas',this)">${BRL(m.saidas)}</td>
+      <td class="num ${saldo >= 0 ? 'pos' : 'neg'}">${BRL(saldo)}</td>
+      <td class="num ${acum >= 0 ? 'pos' : 'neg'}">${BRL(acum)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function editCF(idx, field, td) {
+  const item = S.cashflow[idx];
+  makeEditable(td, item[field], async v => {
+    try {
+      const updated = await api('PUT', '/cashflow/' + item.id, { [field]: v });
+      if (updated) item[field] = updated[field];
+      renderCashflow(); renderOverview();
+      toast('Cashflow atualizado');
+    } catch (e) { toast(e.message, 'error'); renderCashflow(); }
+  });
+}
+
+function renderCosts() {
+  document.getElementById('costs-body').innerHTML = S.costs.map((c, i) => `
+    <tr>
+      <td style="color:var(--text);font-weight:500">${c.cat}</td>
+      <td class="num editable" onclick="editCost(${i},'v1',this)">${BRL(c.v1)}</td>
+      <td class="num editable" onclick="editCost(${i},'v2',this)">${BRL(c.v2)}</td>
+      <td class="num editable" onclick="editCost(${i},'v3',this)">${BRL(c.v3)}</td>
+      <td class="num editable" onclick="editCost(${i},'v4',this)">${BRL(c.v4)}</td>
+      <td class="num editable" onclick="editCost(${i},'v5',this)">${BRL(c.v5)}</td>
+      <td><button class="btn btn-danger btn-xs" onclick="delCost('${c.id}')">x</button></td>
+    </tr>
+  `).join('');
+  ['v1','v2','v3','v4','v5'].forEach((v, i) => {
+    document.getElementById('ct' + (i + 1)).textContent = BRL(S.costs.reduce((a, c) => a + (c[v] || 0), 0));
+  });
+  document.getElementById('preop-body').innerHTML = S.preop.map(p => `
+    <tr>
+      <td style="color:var(--text);font-weight:500">${p.item}</td>
+      <td class="num">${p.custo}</td>
+      <td style="font-family:var(--font-cond)">${p.resp}</td>
+      <td style="color:var(--text3);font-size:12px">${p.obs}</td>
+    </tr>
+  `).join('');
+}
+
+async function editCost(idx, field, td) {
+  const item = S.costs[idx];
+  makeEditable(td, item[field], async v => {
+    try {
+      const updated = await api('PUT', '/costs/' + item.id, { [field]: v });
+      if (updated) item[field] = updated[field];
+      renderCosts(); toast('Custo atualizado');
+    } catch (e) { toast(e.message, 'error'); renderCosts(); }
+  });
+}
+
+async function addCost() {
+  const cat = document.getElementById('ac-cat').value.trim();
+  if (!cat) { toast('Informe a categoria', 'error'); return; }
+  try {
+    const row = await api('POST', '/costs', {
+      cat,
+      v1: Number(document.getElementById('ac-v1').value),
+      v2: Number(document.getElementById('ac-v2').value),
+      v3: Number(document.getElementById('ac-v3').value),
+      v4: Number(document.getElementById('ac-v4').value),
+      v5: Number(document.getElementById('ac-v5').value),
+    });
+    S.costs.push(row); renderCosts(); closeModal('modal-addcost'); toast('Custo adicionado');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function delCost(id) {
+  if (!confirm('Remover este item de custo?')) return;
+  try {
+    await api('DELETE', '/costs/' + id);
+    S.costs = S.costs.filter(c => c.id !== id); renderCosts(); toast('Item removido');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderEBITDA() {
+  document.getElementById('ebitda-body').innerHTML = S.ebitda.map((r, i) => {
+    const ebitda = r.receita - r.imp - r.fixos - r.varCost;
+    const margem = r.receita > 0 ? (ebitda / r.receita * 100) : 0;
+    const cls = ebitda >= 0 ? 'pos' : 'neg';
+    const isTotal = r.period.includes('TOTAL');
+    return `<tr style="${isTotal ? 'background:rgba(255,255,255,.03);font-weight:700' : ''}">
+      <td style="color:var(--text);font-weight:${isTotal ? 700 : 500}">${r.period}</td>
+      <td class="num pos editable" onclick="editEBITDA(${i},'receita',this)">${BRL(r.receita)}</td>
+      <td class="num editable" onclick="editEBITDA(${i},'imp',this)">${BRL(r.imp)}</td>
+      <td class="num editable" onclick="editEBITDA(${i},'fixos',this)">${BRL(r.fixos)}</td>
+      <td class="num editable" onclick="editEBITDA(${i},'varCost',this)">${BRL(r.varCost)}</td>
+      <td class="num ${cls}" style="font-weight:700">${BRL(ebitda)}</td>
+      <td class="num ${cls}">${PCT(margem)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function editEBITDA(idx, field, td) {
+  const item = S.ebitda[idx];
+  makeEditable(td, item[field], async v => {
+    try {
+      const updated = await api('PUT', '/ebitda/' + item.id, { [field]: v });
+      if (updated) item[field] = updated[field];
+      renderEBITDA(); toast('EBITDA atualizado');
+    } catch (e) { toast(e.message, 'error'); renderEBITDA(); }
+  });
+}
+
+function renderTeam() {
+  document.getElementById('team-grid').innerHTML = S.team.map(m => `
+    <div class="team-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#${m.cor || 'e8196a'}"></div>
+      <div class="tc-head">
+        <div class="tc-avatar" style="background:#${m.cor || 'e8196a'}20;color:#${m.cor || 'e8196a'};border:1.5px solid #${m.cor || 'e8196a'}40">${m.ini || m.nome[0]}</div>
+        <div>
+          <div class="tc-name">${m.nome}</div>
+          <div class="tc-papel">${m.papel}</div>
+        </div>
+      </div>
+      <div class="tc-sec-lbl">Responsabilidades</div>
+      <div class="tc-sec-val">${m.resp}</div>
+      <div class="tc-sec-lbl">Remuneração</div>
+      <div class="tc-sec-val" style="color:var(--green)">${m.remun}</div>
+    </div>
+  `).join('');
+  document.getElementById('jose-body').innerHTML = S.jose.map(r => `
+    <tr>
+      <td style="color:var(--text);font-weight:500">${r.tipo}</td>
+      <td style="color:var(--cyan);font-family:var(--font-cond);font-size:12px">${r.taxa}</td>
+      <td style="color:var(--text3);font-size:12px">${r.sla}</td>
+      <td style="color:var(--text3);font-size:12px">${r.controle}</td>
+    </tr>
+  `).join('');
+}
+
+const FRENTE_COLORS = { tecnico: '2d4fd6', comercial: '00d4a0', katia: 'e8196a', keylla: '9b6dff' };
+const FRENTE_LABELS = { tecnico: 'Técnico', comercial: 'Comercial', katia: 'Kátia', keylla: 'Keylla' };
+
+function renderTimeline() {
+  const frentes = ['tecnico', 'comercial', 'katia', 'keylla'];
+  document.getElementById('kanban').innerHTML = frentes.map(f => {
+    const tasks = S.timeline[f] || [];
+    return `
+      <div class="kb-col">
+        <div class="kb-head">
+          <div class="kb-accent" style="background:#${FRENTE_COLORS[f]}"></div>
+          <span class="kb-col-title" style="color:#${FRENTE_COLORS[f]}">${FRENTE_LABELS[f]}</span>
+          <span class="kb-count">${tasks.length}</span>
+        </div>
+        <div class="kb-tasks">
+          ${tasks.map((t, i) => renderTaskCard(f, i, t)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTaskCard(frente, idx, t) {
+  const tags = (() => { try { return JSON.parse(t.tags || '[]'); } catch { return []; } })();
+  const statusCls = t.status === 'done' ? 'ts-done' : t.status === 'active' ? 'ts-active' : 'ts-pending';
+  const statusLabel = t.status === 'done' ? '✓ Concluído' : t.status === 'active' ? '▶ Em andamento' : '○ Pendente';
+  return `
+    <div class="task-card">
+      <div class="task-fase">${t.fase}</div>
+      <div class="task-title">${t.titulo}</div>
+      <div class="task-desc">${t.desc}</div>
+      ${tags.length ? `<div class="task-tags">${tags.map(tag => `<span class="task-tag">${tag}</span>`).join('')}</div>` : ''}
+      <div class="task-footer">
+        <span class="task-resp">${t.resp}</span>
+        <button class="task-status-btn ${statusCls}" onclick="cycleTaskStatus('${frente}',${idx},'${t.id}')">${statusLabel}</button>
+        <button class="task-del" onclick="deleteTask('${frente}','${t.id}')" title="Remover">x</button>
+      </div>
+    </div>
+  `;
+}
+
+async function cycleTaskStatus(frente, idx, id) {
+  const task = (S.timeline[frente] || [])[idx];
+  if (!task) return;
+  const next = task.status === '' ? 'active' : task.status === 'active' ? 'done' : '';
+  try {
+    const updated = await api('PUT', '/timelines/' + id, { status: next });
+    if (updated) task.status = updated.status;
+    renderTimeline(); toast('Status atualizado');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function deleteTask(frente, id) {
+  if (!confirm('Remover esta tarefa?')) return;
+  try {
+    await api('DELETE', '/timelines/' + id);
+    S.timeline[frente] = (S.timeline[frente] || []).filter(t => t.id !== id);
+    renderTimeline(); toast('Tarefa removida');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function addTask() {
+  const frente = document.getElementById('at-frente').value;
+  const fase   = document.getElementById('at-fase').value.trim();
+  const titulo = document.getElementById('at-titulo').value.trim();
+  const desc   = document.getElementById('at-desc').value.trim();
+  const resp   = document.getElementById('at-resp').value.trim();
+  const tagsRaw = document.getElementById('at-tags').value.trim();
+  if (!titulo) { toast('Informe o título', 'error'); return; }
+  const tags = tagsRaw ? JSON.stringify(tagsRaw.split(',').map(t => t.trim()).filter(Boolean)) : '[]';
+  try {
+    const row = await api('POST', '/timelines', { frente, fase, titulo, desc, resp, tags, status: '' });
+    if (!S.timeline[frente]) S.timeline[frente] = [];
+    S.timeline[frente].push(row);
+    renderTimeline(); closeModal('modal-addtask');
+    ['at-fase','at-titulo','at-desc','at-resp','at-tags'].forEach(id => document.getElementById(id).value = '');
+    toast('Tarefa criada');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderRisks() {
+  document.getElementById('risk-list').innerHTML = S.risks.map((r, i) => `
+    <div class="risk-item">
+      <div class="risk-left">
+        <span class="badge b-${r.cat.replace(/[^A-Z]/g,'')}" style="white-space:nowrap">${r.cat}</span>
+        <span class="badge b-${r.sev}">${r.sev.toUpperCase()}</span>
+      </div>
+      <div class="risk-body">
+        <div class="risk-desc editable" onclick="editRisk(${i},'desc',this)">${r.desc}</div>
+        <div class="risk-planb-lbl">Plano de Contingência</div>
+        <div class="risk-planb editable" onclick="editRisk(${i},'planb',this)">${r.planb}</div>
+      </div>
+      <div class="risk-actions">
+        <button class="btn btn-danger btn-xs" onclick="delRisk('${r.id}')">x</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function editRisk(idx, field, el) {
+  const item = S.risks[idx];
+  const orig = el.textContent;
+  el.contentEditable = 'true';
+  el.focus();
+  const sel = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  async function save() {
+    el.contentEditable = 'false';
+    const v = el.textContent.trim();
+    if (v === orig) return;
+    try {
+      const updated = await api('PUT', '/risks/' + item.id, { [field]: v });
+      if (updated) item[field] = updated[field];
+      renderRisks(); toast('Risco atualizado');
+    } catch (e) { toast(e.message, 'error'); renderRisks(); }
+  }
+  el.addEventListener('blur', save, { once: true });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+}
+
+async function addRisk() {
+  const cat  = document.getElementById('ar-cat').value;
+  const sev  = document.getElementById('ar-sev').value;
+  const desc = document.getElementById('ar-desc').value.trim();
+  const planb = document.getElementById('ar-planb').value.trim();
+  if (!desc) { toast('Informe a descrição', 'error'); return; }
+  try {
+    const row = await api('POST', '/risks', { cat, sev, desc, planb });
+    S.risks.push(row); renderRisks(); closeModal('modal-addrisk');
+    ['ar-desc','ar-planb'].forEach(id => document.getElementById(id).value = '');
+    toast('Risco registrado');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function delRisk(id) {
+  if (!confirm('Remover este risco?')) return;
+  try {
+    await api('DELETE', '/risks/' + id);
+    S.risks = S.risks.filter(r => r.id !== id); renderRisks(); toast('Risco removido');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+const STAGE_LABELS = ['Identificado','Contato','Demo','Proposta','Fechado','Churned'];
+
+function renderProsp() {
+  document.getElementById('prosp-body').innerHTML = S.prosp.map((p, i) => {
+    const dots = [0,1,2,3,4,5].map(s => `
+      <span class="crm-dot s${s}" title="${STAGE_LABELS[s]}"
+        onclick="advanceCRM(${i},'${p.id}',${s})"
+        style="opacity:${p.crmStage >= s ? 1 : 0.25}">
+      </span>
+    `).join('');
+    return `<tr>
+      <td style="color:var(--text3);font-size:12px;font-family:var(--font-cond)">${p.rank}</td>
+      <td><span class="badge b-${p.prio}">${p.prio}</span></td>
+      <td style="color:var(--text);font-weight:500;max-width:200px">${p.nome}</td>
+      <td style="font-family:var(--font-cond);font-weight:700;color:var(--text3)">${p.uf}</td>
+      <td style="font-size:12px;color:var(--text3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.processo}">${p.processo}</td>
+      <td style="font-size:12px;color:var(--yellow)">${p.urgencia}</td>
+      <td class="num">${p.cursos}</td>
+      <td class="num">${BRL(p.ticket)}</td>
+      <td class="num" style="color:${p.score >= 90 ? 'var(--green)' : p.score >= 75 ? 'var(--cyan)' : 'var(--text3)'}">${p.score}</td>
+      <td><div class="crm-track">${dots}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function advanceCRM(idx, id, stage) {
+  const item = S.prosp[idx];
+  const newStage = stage === item.crmStage ? Math.max(0, stage - 1) : stage;
+  try {
+    const updated = await api('PUT', '/prospection/' + id, { crmStage: newStage });
+    if (updated) item.crmStage = updated.crmStage;
+    renderProsp();
+    toast(STAGE_LABELS[newStage] + ' — ' + item.nome.split(' ').slice(0, 2).join(' '));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function addProsp() {
+  const nome = document.getElementById('ap-nome').value.trim();
+  const uf   = document.getElementById('ap-uf').value.trim().toUpperCase();
+  if (!nome || !uf) { toast('Nome e UF são obrigatórios', 'error'); return; }
+  try {
+    const row = await api('POST', '/prospection', {
+      nome, uf,
+      cidade:   document.getElementById('ap-cidade').value.trim(),
+      tipo:     document.getElementById('ap-tipo').value,
+      prio:     document.getElementById('ap-prio').value,
+      processo: document.getElementById('ap-processo').value.trim(),
+      urgencia: document.getElementById('ap-urgencia').value.trim(),
+      cursos:   Number(document.getElementById('ap-cursos').value),
+      ticket:   Number(document.getElementById('ap-ticket').value),
+      score:    Number(document.getElementById('ap-score').value),
+    });
+    S.prosp.push(row); renderProsp(); closeModal('modal-addprosp'); toast('IES adicionada');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderConfig() {
+  const c = S.config;
+  if (c.empresa)     document.getElementById('cfg-empresa').value     = c.empresa;
+  if (c.ticket)      document.getElementById('cfg-ticket').value      = c.ticket;
+  if (c.implantacao) document.getElementById('cfg-implantacao').value = c.implantacao;
+  if (c.churn)       document.getElementById('cfg-churn').value       = c.churn;
+  if (c.scenario)    document.getElementById('cfg-scenario').value    = c.scenario;
+}
+
+async function saveConfig() {
+  const body = {
+    empresa:     document.getElementById('cfg-empresa').value.trim(),
+    ticket:      Number(document.getElementById('cfg-ticket').value),
+    implantacao: Number(document.getElementById('cfg-implantacao').value),
+    churn:       Number(document.getElementById('cfg-churn').value),
+    scenario:    document.getElementById('cfg-scenario').value,
+  };
+  try {
+    const updated = await api('PUT', '/config', body);
+    if (updated) {
+      Object.assign(S.config, updated);
+      S.scenario = updated.scenario;
+      document.getElementById('topbar-empresa').textContent = updated.empresa;
+      setScenario(updated.scenario);
+    }
+    toast('Configurações salvas');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderAll() {
+  renderOverview(); renderMRR(); renderCashflow(); renderCosts();
+  renderEBITDA(); renderTeam(); renderTimeline(); renderRisks();
+  renderProsp(); renderConfig(); setScenario(S.scenario);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!checkAuth()) return;
+  await loadAllData();
+  renderAll();
+});
+</script>
+</body>
+</html>
