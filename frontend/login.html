@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AvaliaFlow — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12172e;--bg2:#1a1f3a;--bg3:#1e2547;
+  --pink:#e8196a;--pink2:#ff3d8a;--cyan:#4dc8e8;
+  --text:#ffffff;--text2:#a8b4d8;--text3:#5e6f99;
+  --border:rgba(77,200,232,0.12);--border2:rgba(232,25,106,0.35);
+  --font-head:'Exo 2',sans-serif;--font-body:'Barlow',sans-serif;--font-cond:'Barlow Condensed',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex;align-items:center;justify-content:center}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 800px 600px at 20% 50%,rgba(45,79,214,0.15) 0%,transparent 70%),radial-gradient(ellipse 600px 400px at 80% 20%,rgba(91,63,212,0.12) 0%,transparent 70%),radial-gradient(ellipse 400px 300px at 70% 80%,rgba(232,25,106,0.08) 0%,transparent 70%);pointer-events:none}
+.login-wrap{width:420px;max-width:95vw;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:40px 36px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.5);animation:fadeUp .4s ease forwards}
+.login-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--pink),var(--cyan),transparent);border-radius:12px 12px 0 0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:24px;justify-content:center}
+.logo-avalia{font-family:var(--font-head);font-size:28px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.logo-flow{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--cyan);letter-spacing:7px;text-transform:uppercase;margin-top:2px}
+.logo-tagline{font-size:12px;color:var(--text3);letter-spacing:.5px;text-align:center;margin-bottom:8px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:6px;font-weight:700;font-family:var(--font-cond)}
+.form-input{width:100%;background:var(--bg3);border:1px solid rgba(77,200,232,0.15);border-radius:6px;color:var(--text);font-family:var(--font-body);font-size:15px;padding:11px 14px;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--pink);background:rgba(232,25,106,0.04);box-shadow:0 0 0 3px rgba(232,25,106,0.08)}
+.form-input::placeholder{color:var(--text3)}
+.btn-login{width:100%;background:var(--pink);color:#fff;border:none;border-radius:6px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-cond);letter-spacing:1px;text-transform:uppercase;transition:.2s;margin-top:8px}
+.btn-login:hover{background:var(--pink2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,25,106,0.35)}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.error-msg{background:rgba(244,67,54,0.08);border:1px solid rgba(244,67,54,0.3);border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#f44336;display:none}
+.error-msg.show{display:block}
+.divider{height:1px;background:rgba(255,255,255,0.06);margin:20px 0}
+.tab-toggle{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px;margin-bottom:24px;gap:2px}
+.tab-btn{flex:1;padding:8px;border:none;background:transparent;color:var(--text2);font-family:var(--font-cond);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;border-radius:4px;transition:.15s}
+.tab-btn.active{background:var(--pink);color:#fff}
+.footer-note{text-align:center;margin-top:24px;font-size:11px;color:#3d4f7a;letter-spacing:.5px;font-family:var(--font-cond);text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="logo">
+    <svg width="44" height="44" viewBox="0 0 42 42" fill="none">
+      <circle cx="21" cy="21" r="21" fill="#12172e"/>
+      <circle cx="21" cy="21" r="21" fill="url(#g)" opacity=".6"/>
+      <path d="M9 30 C9 30 15 12 21 10 C27 12 33 30 33 30" stroke="white" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <path d="M13 26 C13 26 17 15 21 13 C25 15 29 26 29 26" stroke="#12172e" stroke-width="5" fill="none"/>
+      <text x="7.5" y="38.5" font-family="Arial" font-size="6.5" font-weight="800" fill="#4dc8e8" letter-spacing="2.2">FLOW</text>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="42" y2="42"><stop offset="0%" stop-color="#2d4fd6"/><stop offset="100%" stop-color="#5b3fd4"/></linearGradient></defs>
+    </svg>
+    <div>
+      <div class="logo-avalia">AVALIA</div>
+      <div class="logo-flow">F &nbsp; L &nbsp; O &nbsp; W</div>
+    </div>
+  </div>
+  <div class="logo-tagline">Plataforma de Gestão Executiva</div>
+  <div class="divider"></div>
+  <div class="tab-toggle">
+    <button class="tab-btn active" onclick="showTab('login')">Entrar</button>
+    <button class="tab-btn" onclick="showTab('register')">Criar Conta</button>
+  </div>
+  <div class="error-msg" id="error-msg"></div>
+  <div id="tab-login">
+    <form onsubmit="doLogin(event)">
+      <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" type="email" id="login-email" placeholder="seu@email.com.br" required autocomplete="username"></div>
+      <div class="form-group"><label class="form-label">Senha</label><input class="form-input" type="password" id="login-pass" placeholder="••••••••" required autocomplete="current-password"></div>
+      <button class="btn-login" type="submit" id="btn-login">Entrar na Plataforma</button>
+    </form>
+  </div>
+  <div id="tab-register" style="display:none">
+    <form onsubmit="doRegister(event)">
+      <div class="form-group"><label class="form-label">Nome da Empresa</label><input class="form-input" type="text" id="reg-empresa" placeholder="Ex: AvaliaFlow" required></div>
+      <div class="form-group"><label class="form-label">Seu Nome</label><input class="form-input" type="text" id="reg-nome" placeholder="Nome completo" required></div>
+      <div class="form-group"><label class="form-label">E-mail (admin)</label><input class="form-input" type="email" id="reg-email" placeholder="admin@empresa.com.br" required></div>
+      <div class="form-group"><label class="form-label">Senha</label><input class="form-input" type="password" id="reg-pass" placeholder="Mínimo 8 caracteres" required minlength="8"></div>
+      <button class="btn-login" type="submit" id="btn-register">Criar Conta e Acessar</button>
+    </form>
+  </div>
+  <div class="footer-note">AvaliaFlow &copy; 2026 · SaaS Regulatório</div>
+</div>
+<script>
+const API_BASE = 'http://localhost:3000/api';
+function showTab(tab) {
+  document.getElementById('tab-login').style.display    = tab === 'login'    ? 'block' : 'none';
+  document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('error-msg').classList.remove('show');
+}
+function showError(msg){const el=document.getElementById('error-msg');el.textContent=msg;el.classList.add('show');}
+async function doLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('login-email').value.trim();
+  const password=document.getElementById('login-pass').value;
+  const btn=document.getElementById('btn-login');
+  btn.disabled=true;btn.textContent='Entrando...';
+  try{
+    const res=await fetch(API_BASE+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const data=await res.json();
+    if(!res.ok){showError(data.error||'Credenciais inválidas.');return;}
+    localStorage.setItem('af_token',data.token);
+    localStorage.setItem('af_user',JSON.stringify(data.user));
+    window.location.href='app.html';
+  }catch{showError('Não foi possível conectar ao servidor.');}
+  finally{btn.disabled=false;btn.textContent='Entrar na Plataforma';}
+}
+async function doRegister(e){
+  e.preventDefault();
+  const empresa=document.getElementById('reg-empresa').value.trim();
+  const name=document.getElementById('reg-nome').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const password=document.getElementById('reg-pass').value;
+  const btn=document.getElementById('btn-register');
+  btn.disabled=true;btn.textContent='Criando conta...';
+  try{
+    const res=await fetch(API_BASE+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({empresa,name,email,password})});
+    const data=await res.json();
+    if(!res.ok){showError(data.error||'Erro ao criar conta.');return;}
+    localStorage.setItem('af_token',data.token);
+    localStorage.setItem('af_user',JSON.stringify(data.user));
+    window.location.href='app.html';
+  }catch{showError('Não foi possível conectar ao servidor.');}
+  finally{btn.disabled=false;btn.textContent='Criar Conta e Acessar';}
+}
+if(localStorage.getItem('af_token')){window.location.href='app.html';}
+</script>
+</body>
+</html>
